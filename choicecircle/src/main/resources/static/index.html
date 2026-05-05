@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Choice Circle System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 50px auto;
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: bold;
+        }
+        
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        
+        button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+        }
+        
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .info {
+            text-align: center;
+            margin-top: 20px;
+            padding: 10px;
+            background: #e7f3ff;
+            border-radius: 5px;
+            font-size: 12px;
+        }
+        
+        .status {
+            text-align: center;
+            margin-top: 20px;
+            padding: 10px;
+            background: #f0f0f0;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        .admin-panel {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 10px;
+        }
+        
+        .admin-panel.show {
+            display: block;
+        }
+        
+        .reset-btn {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+        }
+        
+        /* Full Screen Celebration Styles */
+        .fullscreen-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        @keyframes floatUp {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        @keyframes glow {
+            0%, 100% { text-shadow: 0 0 10px gold, 0 0 20px orange; }
+            50% { text-shadow: 0 0 30px gold, 0 0 50px orange; }
+        }
+        
+        .fullscreen-content {
+            text-align: center;
+            color: white;
+            padding: 40px;
+            animation: bounce 0.5s ease-in;
+        }
+        
+        .reward-cup {
+            font-size: 120px;
+            animation: spin 2s ease-in-out, pulse 1s ease-in-out infinite;
+            display: inline-block;
+            margin-bottom: 20px;
+            filter: drop-shadow(0 0 10px gold);
+        }
+        
+        .congrats-message {
+            font-size: 56px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.3);
+            animation: pulse 0.5s ease-in-out infinite;
+            background: linear-gradient(45deg, gold, #ffd700, #ffed4a);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: none;
+        }
+        
+        .selected-person {
+            font-size: 140px;
+            font-weight: bold;
+            margin: 30px 0;
+            text-transform: uppercase;
+            letter-spacing: 15px;
+            text-shadow: 5px 5px 10px rgba(0,0,0,0.3);
+            background: rgba(255,255,255,0.2);
+            padding: 30px;
+            border-radius: 20px;
+            animation: glow 1s ease-in-out infinite;
+            word-wrap: break-word;
+        }
+        
+        .heart-container {
+            margin: 20px 0;
+        }
+        
+        .heart {
+            font-size: 70px;
+            animation: pulse 0.5s ease-in-out infinite;
+            display: inline-block;
+            margin: 0 15px;
+        }
+        
+        .heart:nth-child(1) { animation-delay: 0s; }
+        .heart:nth-child(2) { animation-delay: 0.2s; }
+        .heart:nth-child(3) { animation-delay: 0.4s; }
+        .heart:nth-child(4) { animation-delay: 0.6s; }
+        .heart:nth-child(5) { animation-delay: 0.8s; }
+        
+        .thankyou-message {
+            font-size: 40px;
+            margin-top: 30px;
+            font-style: italic;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .username-display {
+            font-size: 32px;
+            margin-top: 20px;
+            opacity: 0.95;
+            font-weight: bold;
+        }
+        
+        .close-button {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            background: rgba(255,255,255,0.3);
+            color: white;
+            border: none;
+            font-size: 20px;
+            padding: 10px 20px;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all 0.3s;
+            width: auto;
+        }
+        
+        .close-button:hover {
+            background: rgba(255,255,255,0.5);
+            transform: scale(1.05);
+        }
+        
+        .floating-hearts {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        
+        .floating-heart {
+            position: absolute;
+            font-size: 40px;
+            animation: floatUp 4s ease-in infinite;
+            opacity: 0;
+        }
+        
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 20px;
+            background: gold;
+            position: absolute;
+            animation: confettiFall 3s linear infinite;
+        }
+        
+        @keyframes confettiFall {
+            from {
+                transform: translateY(-100px) rotate(0deg);
+                opacity: 1;
+            }
+            to {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        .timer-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: rgba(255,255,255,0.3);
+        }
+        
+        .timer-progress {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, #ffd700, #ffed4a);
+            animation: shrink 10s linear forwards;
+        }
+        
+        @keyframes shrink {
+            from { width: 100%; }
+            to { width: 0%; }
+        }
+        
+        @media (max-width: 768px) {
+            .congrats-message { font-size: 28px; }
+            .selected-person { font-size: 48px; letter-spacing: 5px; }
+            .thankyou-message { font-size: 20px; }
+            .heart { font-size: 40px; }
+            .reward-cup { font-size: 70px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 Choice Circle System</h1>
+        
+        <div class="form-group">
+            <label>Username:</label>
+            <input type="text" id="username" placeholder="Enter your name">
+        </div>
+        
+        <div class="form-group">
+            <label>Password:</label>
+            <input type="password" id="password" placeholder="Password (same as username)">
+        </div>
+        
+        <button onclick="makeChoice()">🎲 Select Random Person</button>
+        
+        <div id="result"></div>
+        <div id="status" class="status"></div>
+        
+        <!-- Admin Access -->
+        <details style="margin-top: 20px;">
+            <summary style="cursor: pointer; color: #667eea; font-size: 12px;">🔒 Admin Access</summary>
+            <div style="margin-top: 10px;">
+                <input type="password" id="adminPassword" placeholder="Admin Password" style="width: 200px;">
+                <button onclick="adminLogin()" style="width: auto; padding: 8px 20px;">Login</button>
+            </div>
+        </details>
+        
+        <div id="adminPanel" class="admin-panel">
+            <h3>🛡️ Admin Control Panel</h3>
+            <button onclick="resetSystem()" class="reset-btn">🔄 Reset Entire System</button>
+            <button onclick="viewAllData()" style="margin-top: 10px; background: #17a2b8;">📊 View All Data</button>
+            <div id="adminData" style="margin-top: 15px; font-size: 12px; max-height: 200px; overflow-y: auto;"></div>
+        </div>
+        
+        <div class="info">
+            <strong>Test Credentials:</strong><br>
+            Gilbert, Roben, Belyse, Divine, Danny, Confiance,<br>
+            Kagame, Arsene, Amina, Cloude, Danton, Byusa<br>
+            (Password is the same as username)
+        </div>
+    </div>
+    
+    <!-- Full Screen Celebration Overlay -->
+    <div id="fullscreenOverlay" class="fullscreen-overlay">
+        <div class="floating-hearts" id="floatingHearts"></div>
+        <div id="confettiContainer"></div>
+        <button class="close-button" onclick="closeFullscreen()">✕ Close (Skip)</button>
+        <div class="timer-bar">
+            <div class="timer-progress"></div>
+        </div>
+        
+        <div class="fullscreen-content">
+            <div class="reward-cup">🏆</div>
+            
+            <div class="heart-container">
+                <span class="heart">❤️</span>
+                <span class="heart">💖</span>
+                <span class="heart">💗</span>
+                <span class="heart">💓</span>
+                <span class="heart">💕</span>
+            </div>
+            
+            <div class="congrats-message" id="congratsMessage">🎉 CONGRATULATIONS! 🎉</div>
+            
+            <div class="selected-person" id="selectedPersonDisplay"></div>
+            
+            <div class="thankyou-message" id="thankyouMessage"></div>
+            
+            <div class="username-display" id="usernameDisplay"></div>
+            
+            <div class="heart-container">
+                <span class="heart">💝</span>
+                <span class="heart">💖</span>
+                <span class="heart">❤️</span>
+                <span class="heart">💗</span>
+                <span class="heart">💕</span>
+            </div>
+            
+            <div class="reward-cup" style="margin-top: 20px;">🏆</div>
+        </div>
+    </div>
+
+    <script>
+        let isAdminLoggedIn = false;
+        const ADMIN_PASSWORD = "admin123";
+        let fullscreenTimeout = null;
+        
+        loadStatus();
+        
+        async function makeChoice() {
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            
+            if (!username || !password) {
+                showResult('Please enter both username and password', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({username: username, password: password})
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showResult(data.message, 'success');
+                    showFullScreenCelebration(username, data.selectedPerson);
+                    document.getElementById('username').value = '';
+                    document.getElementById('password').value = '';
+                    loadStatus();
+                    if (isAdminLoggedIn) viewAllData();
+                } else {
+                    showResult(data.message, 'error');
+                }
+            } catch (error) {
+                showResult('Error: ' + error.message, 'error');
+            }
+        }
+        
+        function showFullScreenCelebration(username, selectedPerson) {
+            const overlay = document.getElementById('fullscreenOverlay');
+            
+            // Set messages
+            document.getElementById('congratsMessage').innerHTML = '🎉 CONGRATULATIONS! 🎉';
+            document.getElementById('selectedPersonDisplay').innerHTML = selectedPerson;
+            document.getElementById('thankyouMessage').innerHTML = `Thank you ${username} for your participation!`;
+            document.getElementById('usernameDisplay').innerHTML = `🙏 ${username}, you made an excellent choice! 🙏`;
+            
+            // Show overlay
+            overlay.style.display = 'flex';
+            
+            // Create floating hearts
+            createFloatingHearts();
+            
+            // Create confetti
+            createConfetti();
+            
+            // Auto close after 10 seconds
+            if (fullscreenTimeout) clearTimeout(fullscreenTimeout);
+            fullscreenTimeout = setTimeout(() => {
+                closeFullscreen();
+            }, 10000);
+        }
+        
+        function createFloatingHearts() {
+            const container = document.getElementById('floatingHearts');
+            container.innerHTML = '';
+            
+            const heartSymbols = ['❤️', '💖', '💗', '💓', '💕', '💝', '🧡', '💛', '💚', '💙', '💜', '🖤', '🤍', '🤎', '💔', '❤️‍🔥'];
+            
+            for (let i = 0; i < 50; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'floating-heart';
+                heart.innerHTML = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
+                heart.style.left = Math.random() * 100 + '%';
+                heart.style.animationDuration = Math.random() * 3 + 2 + 's';
+                heart.style.animationDelay = Math.random() * 5 + 's';
+                heart.style.fontSize = (Math.random() * 40 + 20) + 'px';
+                heart.style.opacity = Math.random() * 0.7 + 0.3;
+                container.appendChild(heart);
+            }
+        }
+        
+        function createConfetti() {
+            const container = document.getElementById('confettiContainer');
+            if (!container) return;
+            container.innerHTML = '';
+            
+            const colors = ['#ffd700', '#ffed4a', '#ff6347', '#ff69b4', '#00ff00', '#00bfff', '#ff4500'];
+            
+            for (let i = 0; i < 100; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.width = (Math.random() * 8 + 4) + 'px';
+                confetti.style.height = (Math.random() * 15 + 8) + 'px';
+                confetti.style.animationDuration = Math.random() * 3 + 2 + 's';
+                confetti.style.animationDelay = Math.random() * 5 + 's';
+                confetti.style.position = 'absolute';
+                confetti.style.top = '-20px';
+                container.appendChild(confetti);
+            }
+        }
+        
+        function closeFullscreen() {
+            const overlay = document.getElementById('fullscreenOverlay');
+            overlay.style.display = 'none';
+            const heartContainer = document.getElementById('floatingHearts');
+            const confettiContainer = document.getElementById('confettiContainer');
+            if (heartContainer) heartContainer.innerHTML = '';
+            if (confettiContainer) confettiContainer.innerHTML = '';
+            if (fullscreenTimeout) {
+                clearTimeout(fullscreenTimeout);
+                fullscreenTimeout = null;
+            }
+        }
+        
+        function adminLogin() {
+            const pwd = document.getElementById('adminPassword').value;
+            if (pwd === ADMIN_PASSWORD) {
+                isAdminLoggedIn = true;
+                document.getElementById('adminPanel').classList.add('show');
+                showResult('Admin logged in!', 'success');
+                viewAllData();
+            } else {
+                showResult('Invalid admin password!', 'error');
+            }
+        }
+        
+        async function resetSystem() {
+            if (!isAdminLoggedIn) {
+                showResult('Please login as admin first!', 'error');
+                return;
+            }
+            
+            if (confirm('⚠️ ADMIN: Reset entire system? This will make all 12 people available again!')) {
+                try {
+                    const response = await fetch('/api/reset', {method: 'POST'});
+                    const result = await response.text();
+                    alert(result);
+                    loadStatus();
+                    if (isAdminLoggedIn) viewAllData();
+                    showResult('System reset complete! All 12 people are now available.', 'success');
+                } catch (error) {
+                    alert('Error: ' + error);
+                }
+            }
+        }
+        
+        async function viewAllData() {
+            if (!isAdminLoggedIn) return;
+            
+            try {
+                const response = await fetch('/api/persons');
+                const persons = await response.json();
+                
+                let html = '<strong>All Persons Status:</strong><br>';
+                let availableCount = 0;
+                persons.forEach(p => {
+                    const status = p.available ? '✅ Available' : '❌ Removed';
+                    if (p.available) availableCount++;
+                    html += `• ${p.name}: ${status}`;
+                    if (p.hasChosen) html += ` (Chose: ${p.selectedPerson})`;
+                    html += '<br>';
+                });
+                html += `<br><strong>📊 Available: ${availableCount} / ${persons.length}</strong>`;
+                html += `<br><strong>🎯 Total Choices Made: ${persons.filter(p => p.hasChosen).length}</strong>`;
+                document.getElementById('adminData').innerHTML = html;
+            } catch (error) {
+                document.getElementById('adminData').innerHTML = 'Error loading data';
+            }
+        }
+        
+        function showResult(message, type) {
+            const div = document.getElementById('result');
+            div.innerHTML = message;
+            div.className = 'result ' + type;
+            setTimeout(() => { 
+                div.innerHTML = ''; 
+                div.className = ''; 
+            }, 3000);
+        }
+        
+        async function loadStatus() {
+            try {
+                const response = await fetch('/api/status');
+                const data = await response.json();
+                document.getElementById('status').innerHTML = 
+                    `📊 Total: ${data.totalPersons} | ✅ Available: ${data.remainingPersons} | ✅ Choices Made: ${data.allChoices.length}`;
+                
+                if (data.remainingPersons === 0 && data.totalPersons > 0) {
+                    showResult('⚠️ No available persons remaining! Please ask admin to reset the system to play again.', 'error');
+                }
+            } catch (error) {
+                document.getElementById('status').innerHTML = '📊 Loading status...';
+            }
+        }
+        
+        // Refresh status every 5 seconds
+        setInterval(loadStatus, 5000);
+        
+        // Enter key support
+        document.getElementById('password').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') makeChoice();
+        });
+    </script>
+</body>
+</html>
